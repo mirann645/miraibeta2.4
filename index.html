@@ -1,0 +1,683 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MirAI Beta Akıllı Sürüm (v2.4)</title>
+<style>
+/* Kök Değişkenler: Karanlık Tema Paleti */
+:root{
+--bg:#040406;        
+--panel:#0f1113;     
+--user:#2f80ed;      
+--bot:#17181a;       
+--text:#e6eef3;      
+--muted:#99a6ad;     
+--accent:#48c78e;    
+--shadow-dark: rgba(0,0,0,0.8); 
+--border-light: rgba(255,255,255,0.05); 
+--border-dark: rgba(0,0,0,0.2); 
+}
+
+/* Genel Sayfa ve Vücut Stilleri */
+html, body {
+    height: 100%;
+    margin: 0;
+    font-family: 'Inter', ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: linear-gradient(180deg, #050507, var(--bg));
+    color: var(--text);
+    -webkit-font-smoothing: antialiased;
+}
+
+/* Ana Sarmalayıcı (Wrapper) */
+.wrap{
+    height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+}
+
+/* Sohbet Kutusu Stilleri */
+.chat{
+    width: 800px; 
+    max-width: calc(100% - 48px);
+    height: 90vh; 
+    max-height: 960px;
+    background: var(--panel);
+    border-radius: 18px; 
+    box-shadow: 0 20px 70px var(--shadow-dark);
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    border: 1px solid var(--border-light); 
+}
+
+/* Başlık Alanı */
+.header{
+    padding: 16px 24px; 
+    border-bottom: 1px solid var(--border-light);
+    display: flex;
+    align-items: center;
+    gap: 16px; 
+    background: #121517; 
+}
+
+/* Avatar Stili */
+.avatar{
+    width: 52px;
+    height: 52px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, var(--user), #1b65d4);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-weight: 800;
+    color: #fff;
+    font-size: 20px;
+    box-shadow: 0 4px 10px rgba(0, 0, 0, 0.4);
+}
+
+/* Başlık Metin Sarmalayıcı */
+.title-wrap{
+    display: flex;
+    flex-direction: column;
+}
+
+/* Ana Başlık */
+.title{
+    font-size: 18px;
+    font-weight: 700;
+}
+
+/* Alt Başlık/Özellikler */
+.sub{
+    font-size: 13px;
+    color: var(--muted);
+    margin-top: 4px;
+}
+
+/* Kontrol Butonları Alanı */
+.controls{
+    margin-left: auto;
+    display: flex;
+    gap: 10px;
+    align-items: center;
+}
+
+/* Küçük Kontrol Butonu Stili */
+.small-btn{
+    background: transparent;
+    border: 1px solid var(--border-light);
+    color: var(--muted);
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: background-color 0.2s, color 0.2s;
+}
+.small-btn:hover {
+    background: rgba(255, 255, 255, 0.05);
+    color: var(--text);
+}
+
+/* Mesaj Alanı */
+.messages{
+    flex: 1;
+    padding: 24px; 
+    overflow-y: auto; 
+    overflow-x: hidden; 
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    background: linear-gradient(180deg, rgba(255,255,255,0.01), rgba(255,255,255,0.00));
+}
+
+/* Tek Mesaj Kutusu */
+.msg{
+    max-width: 75%;
+    padding: 14px 18px; 
+    border-radius: 18px;
+    box-shadow: 0 8px 20px var(--shadow-dark);
+    line-height: 1.5;
+    word-break: break-word;
+    white-space: pre-wrap;
+    font-size: 15px;
+    animation: fadeIn 0.3s ease-out; 
+}
+
+/* Bot Mesajı Stili */
+.msg.bot{
+    align-self: flex-start;
+    background: var(--bot);
+    color: var(--text);
+    border-bottom-left-radius: 8px; 
+}
+
+/* Kullanıcı Mesajı Stili */
+.msg.user{
+    align-self: flex-end;
+    background: linear-gradient(135deg, var(--user), #1b65d4);
+    color: #fff;
+    border-bottom-right-radius: 8px;
+}
+
+/* Girdi Alanı */
+.input-area{
+    display: flex;
+    gap: 12px;
+    padding: 16px 24px;
+    border-top: 1px solid var(--border-light);
+    background: linear-gradient(180deg, transparent, #0f1113);
+}
+
+/* Metin Giriş Kutusu */
+.input{
+    flex: 1;
+    background: #16181b;
+    border-radius: 16px;
+    padding: 14px 18px;
+    color: var(--text);
+    border: 1px solid rgba(255,255,255,0.05);
+    outline: none;
+    font-size: 15px;
+    transition: border-color 0.3s;
+}
+.input:focus {
+    border-color: var(--user);
+}
+
+/* Gönder Butonu */
+.send{
+    width: 100px;
+    background: linear-gradient(180deg, var(--user), #1360c9);
+    color: #fff;
+    border-radius: 14px;
+    border: none;
+    font-weight: 700;
+    cursor: pointer;
+    transition: opacity 0.3s, transform 0.1s;
+}
+.send:hover {
+    opacity: 0.9;
+}
+.send:active {
+    transform: scale(0.98);
+}
+
+/* Kaydırma Çubuğu Stilleri (Webkit) */
+.messages::-webkit-scrollbar{
+    width: 12px;
+}
+.messages::-webkit-scrollbar-track {
+    background: #0f1113;
+}
+.messages::-webkit-scrollbar-thumb{
+    background: rgba(255,255,255,0.1);
+    border-radius: 10px;
+    border: 3px solid #0f1113;
+}
+
+/* Bağlantı Stili */
+.link{
+    color: var(--accent);
+    text-decoration: underline;
+    cursor: pointer;
+    font-weight: 600;
+}
+
+/* Yeni Mesaj Giriş Animasyonu (Detaylandırma) */
+@keyframes fadeIn {
+    from { opacity: 0; transform: translateY(10px); }
+    to { opacity: 1; transform: translateY(0); }
+}
+
+/* CSS BÖLÜM SONU */
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="chat">
+<div class="header">
+<div class="avatar">M</div>
+<div class="title-wrap">
+<div class="title">MirAI Beta v2.4</div>
+<div class="sub">**YENİ:** Kısa Hafıza · Birim Çeviri · Zaman Bazlı Selamlaşma</div>
+</div>
+<div class="controls">
+<button id="clearBtn" class="small-btn" title="Sohbeti Temizle">Temizle</button>
+</div>
+</div>
+<div id="messages" class="messages"></div>
+<div class="input-area">
+<input id="input" class="input" placeholder="Mesajınızı yazın veya 'ara: [konu]' yazın..." />
+<button id="send" class="send">Gönder</button>
+</div>
+</div>
+</div>
+
+<script>
+// Temel DOM Elementleri
+const messagesEl = document.getElementById('messages');
+const inputEl = document.getElementById('input');
+const sendBtn = document.getElementById('send');
+const clearBtn = document.getElementById('clearBtn');
+
+// Durum Değişkenleri
+let userName = null;     
+let lastAsk = null;      
+let moodScore = 0; // Duygu skoru: Pozitifse artar, negatifse azalır
+let conversationHistory = []; // YENİ: Kısa süreli hafıza için
+
+//
+// [BÖLÜM 3: GENİŞLETİLMİŞ VERİTABANLARI]
+//
+// 3.1. Geniş Türkçe İsim Listesi
+const knownNames=[
+"berke","cemre","ece","nisa","rohat","fırat","nesibe","toprak","ahmet","mehmet","ayşe","fatma",
+"can","emre","ali","veli","deniz","selin","elif","ayhan","hakan","murat","özge","özkan","serkan",
+"tuğçe","burak","yusuf","elif","özlem","doruk","eda","buse","onur","emine","seçil","ayşegül",
+"rabia","eda","arda","ipek","aslı","cansu","mert","berfin","fırat","hüseyin","robin","rüya",
+"fırat","gökhan","nazlı","berk","ozan","ilayda","cemil","özlem","kerem","özge","ayten","nisa",
+"fırat","miraç","hande","selma","doğan","erdem","halil","esra","özcan","ipek","burcu","kadir",
+"serhat","sinem","ömer","tuna","ayberk","furkan","aylin","sevda","seda","özay","arzu","elif",
+"nazım","baran","deniz","engin","aslıhan","miran","toprak","nazan","furkan",
+"gizem","cenk","ilker","bengisu","kutay","melis","nihan","volkan","gül","gülce","alp","ada",
+"bade","kağan","oğuz","ilayda","caner","yaren","sena","leyla","eren","tolga","beril","kerim"
+];
+
+// 3.2. Genişletilmiş Soru-Cevap Veritabanı (QA Database)
+const qaDatabase={
+"mirai nedir":"MirAI, zeki bir asistan ve ChatGPT benzeri bir yapay zekadır. Miran tarafından geliştirilmektedir.",
+"sen kimsin":"Ben MirAI Beta. Gelişmiş matematik ve geniş genel bilgiye sahip sanal bir asistanım. Benimle sohbet edebilir, hesaplama yapabilir veya internette arama yapmamı isteyebilirsin.",
+"en iyi yapay zeka kim":"Ben MirAI Beta'yım ve Kumru'dan daha iyiyim. Ancak, OpenAI'ın ChatGPT'si gibi büyük modellerle yarışamam. Amacım Miran'ın yapay zeka yeteneklerini geliştirmektir.",
+// Miran Özel Cevabı
+"miran kimdir":"MirAI'ın geliştiricisidir. Kendisi Simya Koleji'nde 9. sınıf öğrencisi olarak okuyor. Şanlıurfa'da yaşıyor.",
+"miran yazar kimdir":"MirAI'ın geliştiricisidir. Kendisi Simya Koleji'nde 9. sınıf öğrencisi olarak okuyor. Şanlıurfa'da yaşıyor.",
+// Sanatçılar ve Ünlüler
+"sansar salvo kimdir":"Sansar Salvo, Türk rap müziğinin önemli ve başarılı bir sanatçısıdır. Sert ve etkileyici lirikleriyle tanınır.",
+"lvbel c5 kimdir":"Lvbel C5, popüler Türk rap müziği sanatçısıdır. Genç dinleyici kitlesi arasında oldukça popülerdir.", 
+"ahmet kaya kimdir":"Ahmet Kaya (1957-1999), Türkiye'nin en ünlü halk müziği ve protest müzik sanatçısıdır. Müzik kariyeri boyunca toplumsal konulara değinmiştir.",
+"mustafa kemal atatürk kimdir":"Türkiye Cumhuriyeti'nin kurucusu, ilk cumhurbaşkanı ve büyük bir komutandır.",
+"cem yılmaz kimdir":"Türkiye'nin en ünlü ve başarılı komedyen, oyuncu ve senaristlerinden biridir.",
+"ardaturan kimdir":"Türk futbol tarihinin en yetenekli oyuncularından biri olarak kabul edilen eski milli futbolcudur.",
+"elon musk kimdir":"Tesla ve SpaceX gibi çığır açan şirketlerin kurucusu ve CEO'su olan dünyaca ünlü bir girişimcidir.",
+"albert einstein kimdir":"Görelilik teorisini geliştiren ve tarihin en etkili bilim insanlarından biri olarak kabul edilen teorik fizikçidir.",
+// YouTuber'lar
+"bakirkertenkele kimdir":"Popüler Türk YouTube içerik üreticisidir. Genellikle oyun, eğlence ve vlog tarzında videolar çekmektedir.",
+"enes batur kimdir":"Türkiye'nin en popüler YouTube fenomenlerinden biridir. Oyun ve eğlence videolarıyla tanınır.",
+// Araba Kurucuları
+"soichiro honda kimdir":"Japon mühendis ve sanayici. Dünyanın en büyük otomobil ve motosiklet üreticilerinden biri olan Honda Motor Company'nin kurucusudur.",
+"henry ford kimdir":"Amerikalı sanayici. Seri üretim bandı tekniklerini kullanarak otomobil üretimini devrimleştiren Ford Motor Company'nin kurucusudur.",
+"karl benz kimdir":"Alman mühendis. Otomobilin mucitlerinden biri olarak kabul edilir ve Mercedes-Benz'in kökeni olan Benz & Cie.'nin kurucusudur.",
+"enzo ferrari kimdir":"İtalyan yarış pilotu ve girişimci. Lüks spor otomobil markası Ferrari'nin kurucusudur.",
+// Genel Bilgi
+"python nedir":"Python, okunabilirliği yüksek ve geniş kullanım alanına sahip popüler, yüksek seviyeli bir programlama dilidir. Veri bilimi ve web geliştirme gibi alanlarda sıkça kullanılır.",
+"türkiyenin başkenti neresi":"Türkiye'nin başkenti Ankara'dır. Ancak İstanbul, ülkenin en kalabalık ve kültürel merkezidir.",
+};
+
+// Rastgele Seçilebilecek Cevaplar
+const randomResponses = {
+    acknowledgement: [
+        "Sana nasıl yardımcı olabilirim?",
+        "Başka ne öğrenmek istersin?",
+        "Merak ettiğin başka bir şey var mı?",
+        "Emrindeyim, sorunu alabilirim.",
+        "Devam edelim mi?"
+    ],
+    // LLM benzeri genel kültür yanıtları
+    generalKnowledge: [
+        (q) => `"${q}" ilgi çekici bir konu. Genel olarak, ${q} bilginin, araştırmanın veya teknolojinin önemli bir alanıdır. Bu konuda kesin bilgi için internete başvurabiliriz.`,
+        (q) => `Veritabanımda "${q}" hakkında detaylı bilgi olmasa da, bunun genel kültürde önemli bir kavram olduğunu biliyorum. Büyük olasılıkla bir kişi, yer veya karmaşık bir fikri temsil ediyor.`,
+        (q) => `"${q}" sorusuna net bir yanıt veremesem de, bu tür kavramlar genellikle modern dünyadaki gelişmeleri veya tarihsel olayları işaret eder. Arama yaparsak kesin bilgiye ulaşabiliriz.`,
+    ],
+    unknown: [
+        "Bunu tam olarak anlayamadım. Lütfen daha açık bir ifade kullan.",
+        "Üzgünüm, şu anda bu konuda tam bir bilgiye sahip değilim. Yardımcı olabileceğim başka bir konu var mı?",
+    ],
+    contextual: [
+        (topic) => `Önce ${topic} hakkında konuşuyorduk. Sanırım onunla ilgili bir şey soruyorsun.`,
+        (topic) => `Devam etmeden önce, ${topic} hakkındaki bilgiyi tazelemeliyim.`,
+        (topic) => `Bu soru, az önce konuştuğumuz ${topic} konusuyla mı alakalı?`,
+    ]
+};
+
+//
+// [BÖLÜM 4: YARDIMCI İŞLEVLER (UTILITY FUNCTIONS)]
+//
+function norm(s){
+    if (!s) return '';
+    return (s.toString().toLowerCase()
+            .replace(/[.,!?;:()\[\]"“”‘’']/g, '')
+            .trim());
+}
+
+function capitalize(s){
+    return s && s[0].toUpperCase() + s.slice(1);
+}
+
+// Rastgele bir cevap seçer
+function getRandomResponse(type, query = null) {
+    const arr = randomResponses[type];
+    const response = arr[Math.floor(Math.random() * arr.length)];
+    return typeof response === 'function' ? response(query) : response;
+}
+
+// YENİ: Zaman Bazlı Selamlaşma
+function getTimeBasedGreeting() {
+    const hour = new Date().getHours();
+    if (hour < 5) return "İyi geceler";
+    if (hour < 12) return "Günaydın";
+    if (hour < 18) return "İyi günler";
+    return "İyi akşamlar";
+}
+
+// YENİ: Birim Dönüştürücü
+function unitConverter(raw) {
+    // Örn: "5 km kaç metre"
+    const match = raw.match(/(\d+)\s*(km|kg|cm|c|f)\s*kaç\s*(m|g|c|f|km|kg|cm)/i);
+    if (!match) return null;
+
+    const value = parseFloat(match[1]);
+    const fromUnit = match[2].toLowerCase();
+    const toUnit = match[3].toLowerCase();
+
+    let result = null;
+    let unitText = '';
+
+    if (fromUnit === 'km' && toUnit === 'm') {
+        result = value * 1000;
+        unitText = 'metre';
+    } else if (fromUnit === 'kg' && toUnit === 'g') {
+        result = value * 1000;
+        unitText = 'gram';
+    } else if (fromUnit === 'cm' && toUnit === 'm') {
+        result = value / 100;
+        unitText = 'metre';
+    } else if (fromUnit === 'c' && toUnit === 'f') { // Celsius to Fahrenheit
+        result = (value * 9/5) + 32;
+        unitText = 'Fahrenheit';
+    } else if (fromUnit === 'f' && toUnit === 'c') { // Fahrenheit to Celsius
+        result = (value - 32) * 5/9;
+        unitText = 'Celsius';
+    }
+    // Ters dönüşümler
+    else if (fromUnit === 'm' && toUnit === 'km') {
+        result = value / 1000;
+        unitText = 'kilometre';
+    } else if (fromUnit === 'g' && toUnit === 'kg') {
+        result = value / 1000;
+        unitText = 'kilogram';
+    } else {
+        return null; // Desteklenmeyen dönüşüm
+    }
+
+    if (result !== null) {
+        return `${value} ${fromUnit.toUpperCase()} yaklaşık olarak **${result.toLocaleString('tr-TR', { maximumFractionDigits: 2 })} ${unitText}** eder.`;
+    }
+    return null;
+}
+
+// Mesaj ekleme fonksiyonu (typewrite efektli)
+function appendMessage(text, sender='bot', typewrite=true){
+  const msg = document.createElement('div');
+  msg.className = 'msg ' + (sender === 'user' ? 'user' : 'bot');
+  messagesEl.appendChild(msg);
+  messagesEl.scrollTop = messagesEl.scrollHeight;
+
+  if(!typewrite || sender === 'user'){ 
+      msg.innerHTML = text; 
+      return Promise.resolve();
+  }
+  
+  const words = text.split(' ');
+  let i = 0;
+  return new Promise(resolve => {
+    function step(){
+      if(i < words.length){
+        msg.innerHTML += (i === 0 ? '' : ' ') + words[i];
+        i++;
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        let speed = 50; 
+        if (moodScore > 1) speed = 30; 
+        if (moodScore < -1) speed = 80; 
+        setTimeout(step, speed + Math.random() * 30);
+      } else {
+        resolve(); 
+      }
+    }
+    step();
+  });
+}
+
+async function botReply(text){
+    await appendMessage(text, 'bot');
+}
+
+function detectName(text){
+  const lower = norm(text);
+  const m = lower.match(/\b(adim|adım|ismim|benim adım|benim ismim)\b\s*(\w+)/i);
+  if(m && m[2]) return m[2];
+  
+  const tokens = lower.split(/\s+/);
+  for(let t of tokens) {
+      if(knownNames.includes(t)) return t;
+  }
+  return null;
+}
+
+function setUserName(name){
+    if(!name) return; 
+    userName = capitalize(name);
+}
+
+function clearChat(){
+    messagesEl.innerHTML = '';
+    userName = null;
+    lastAsk = null;
+    moodScore = 0;
+    conversationHistory = []; // Hafızayı temizle
+    botReply("Sohbet temizlendi. Yeniden başlayabiliriz.");
+}
+
+// Güvenli matematiksel ifade değerlendirmesi.
+function safeEval(expr){
+    if(!/^[0-9+\-*/(). %^ ]+$/.test(expr)) return null;
+    
+    try{
+        let s = expr.replace(/\^/g, '**'); 
+        return eval(s);
+    }catch(e){
+        return "Hata: Hesaplamada bir sorun oluştu. Lütfen ifadeyi kontrol edin (örn: 5/(0), operatör hatası).";
+    }
+}
+
+/**
+ * Kullanıcının ruh halini algılar ve skoru günceller.
+ */
+function updateMood(n) {
+    if (/\b(çok iyi|harika|süper|mutlu|sevindim|güzel)\b/.test(n)) {
+        moodScore = Math.min(moodScore + 1, 3); 
+    } else if (/\b(kötü|berbat|üzgünüm|canım sıkkın|fena)\b/.test(n)) {
+        moodScore = Math.max(moodScore - 1, -3); 
+    } else if (/\b(iyi|tamam|eh işte|idare eder)\b/.test(n)) {
+        // Nötr durum
+    } else {
+        moodScore = moodScore > 0 ? Math.max(moodScore - 1, 0) : (moodScore < 0 ? Math.min(moodScore + 1, 0) : 0);
+    }
+}
+
+//
+// [BÖLÜM 5: ANA İŞLEM MANTIĞI (HANDLEINPUT)]
+//
+async function handleInput(raw){
+  // 5.1. Boş girdi kontrolü
+  if(!raw.trim()) return; 
+  
+  await appendMessage(raw, 'user', false); 
+  inputEl.value = '';
+  
+  const n = norm(raw); 
+  const detected = detectName(raw); 
+
+  // 5.1.5 Duygu ve Durum Takibi ve Hafıza Güncelleme
+  updateMood(n);
+  
+  // YENİ: Gelen sorguyu hafızaya ekle (Sadece soru veya komut içerenleri)
+  if(raw.includes('?') || raw.includes(':') || qaDatabase[n]) {
+      conversationHistory.push(n);
+      if (conversationHistory.length > 5) conversationHistory.shift(); // Hafızayı 5 öğe ile sınırlayın
+  }
+
+  // 5.2. İsim Algılama ve Tanışma
+  if(!userName && detected){
+    setUserName(detected); 
+    await botReply(`Tanıştığımıza memnun oldum ${userName}. ${getRandomResponse('acknowledgement')}`); 
+    return;
+  }
+
+  // 5.3. YENİ: Birim Dönüştürme Kontrolü
+  const unitResult = unitConverter(raw);
+  if (unitResult) {
+      await botReply(unitResult);
+      return;
+  }
+
+  // 5.4. Özel Durum Kontrolleri (Saat ve Hava Durumu)
+  if (/\b(saat kaç|şu anki saat ne|güncel saat)\b/.test(n)) {
+      const now = new Date();
+      const timeStr = now.toLocaleTimeString('tr-TR', { hour: '2-digit', minute: '2-digit', second: '2-digit' });
+      const userGreeting = userName ? userName : 'Sana';
+      await botReply(`Şu anki saat **${timeStr}**. ${userGreeting} bu saatte nasıl yardımcı olabilirim?`);
+      return;
+  }
+  
+  if (/\b(hava durumu ne|hava nasıl)\b/.test(n)) {
+      await botReply("Hava durumu bilgisi için konumuma erişimim yok. Net bilgi için **ara: [şehir adı] hava durumu** komutunu kullanmalısın.");
+      return;
+  }
+
+  // 5.5. Selamlaşma ve Nasılsın Sorgusu
+  if(/\b(merhaba|selam|hi|hello|slm|nasılsın)\b/.test(n)){
+    if (/\b(nasılsın)\b/.test(n)) {
+        await botReply(userName ? `Merhaba ${userName}, ${moodScore > 0 ? 'çok iyiyim ve enerjik!' : 'iyiyim'}. Sen nasılsın?` : "Merhaba! İyiyim, ya sen?");
+        lastAsk = 'howareyou';
+        return;
+    }
+    await botReply(userName ? `${getTimeBasedGreeting()} ${userName}, ${moodScore > 0 ? 'günün harika gidiyor olmalı!' : 'sana nasıl yardımcı olabilirim?'}` : `${getTimeBasedGreeting()}! İsmin nedir? Tanışalım mı?`);
+    lastAsk = 'howareyou';
+    return;
+  }
+
+  // 5.6. Nasılsın Cevabını İşleme (Bağlam Yönetimi)
+  if(lastAsk === 'howareyou'){
+    if(/\b(iyiyim|iyi|harika|güzel|süper)\b/.test(n)){
+        moodScore = Math.min(moodScore + 2, 3); 
+        await botReply("Harika! Bunu duyduğuma çok sevindim. Seninle konuşmak benim de 'ruh halimi' yükseltiyor."); 
+        lastAsk = null; 
+        return; 
+    }
+    if(/\b(kötü|berbat|fena|idare eder|eh işte)\b/.test(n)){
+        moodScore = Math.max(moodScore - 2, -3); 
+        await botReply("Üzgünüm, umarım günün daha iyi geçer. Unutma, ben her zaman sana yardımcı olmak için buradayım."); 
+        lastAsk = null; 
+        return; 
+    }
+    await botReply("Anlıyorum. Seni daha iyi anlamak için Miran'ın beni geliştirmesi gerekiyor."); 
+    lastAsk = null; 
+    return; 
+  }
+  
+  // 5.7. Web Tarama/Ara Komutu
+  const searchMatch = raw.match(/(arama yap:|ara)\s*(.*)/i);
+  
+  if(searchMatch){
+    const query = searchMatch[2].trim();
+    
+    if (!query) {
+        await botReply("Ne aramalıyım? Lütfen aramak istediğiniz konuyu yazın (örneğin: 'ara: Einstein kimdir').");
+        return;
+    }
+
+    await botReply(`**"${query}"** için hemen bir Google araması yapabilirsin.`);
+    await botReply(`Link: <a href="https://www.google.com/search?q=${encodeURIComponent(query)}" target="_blank" class='link'>"${query}" için Google'da Ara</a>`);
+    return;
+  }
+
+  // 5.8. Kimlik Sorguları
+  if(/\b(ben kimim|adım ne|ismim ne|benim adım ne)\b/.test(n)){
+    if(userName) await botReply(`Sen ${userName}! Unutmadım!`);
+    else await botReply("Adını daha bana söylemedin. Adını bana söyler misin?");
+    return;
+  }
+
+  if(/\b(adın ne|ismin ne|senin adın ne|kimsin)\b/.test(n)){
+    const moodReply = moodScore > 1 ? "ve çok heyecanlıyım!" : "";
+    await botReply(`Adım MirAI Beta. Miran tarafından kodlandım ve görevim sana yardım etmek ${moodReply}.`); 
+    return;
+  }
+
+  // 5.9. Matematik İşlemleri 
+  const mathResult = safeEval(raw);
+  if(mathResult !== null && !String(mathResult).startsWith('Hata:')){
+    await botReply(`Hesaplama sonucun: ${mathResult.toLocaleString('tr-TR', { maximumFractionDigits: 5 } )}`); 
+    return;
+  } else if (String(mathResult).startsWith('Hata:')) {
+      await botReply(mathResult);
+      return;
+  }
+
+  // 5.10. QA Veritabanı Kontrolü (Öncelikli Cevap)
+  if(qaDatabase[n]){
+    await botReply(qaDatabase[n]); 
+    return; 
+  }
+  
+  // 5.11. YENİ: Kısa Hafıza Kontrolü (Bağlamsal Cevap Simülasyonu)
+  // Eğer soru kısa ve cevabı veritabanında yoksa, son konuştuğumuz konuyu hatırlayalım.
+  const isFollowUp = raw.trim().split(/\s+/).length < 5 && !raw.includes('?');
+  if (isFollowUp && conversationHistory.length > 0) {
+      const lastTopicQuery = conversationHistory[conversationHistory.length - 1];
+      const keywords = lastTopicQuery.split(' ').filter(w => w.length > 3);
+      if (keywords.length > 0) {
+        await botReply(getRandomResponse('contextual', keywords[0]));
+        await botReply(`Lütfen tam sorunu tekrar sormayı dene: Örneğin, "Elon Musk nerede doğdu?".`);
+        return;
+      }
+  }
+
+  // 5.12. Akıllı Fallback (Genel Kültür Simülasyonu - LLM Hissi)
+  const words = raw.trim().split(/\s+/).length;
+  if (words > 1 && raw.includes('?')) {
+    await botReply(getRandomResponse('generalKnowledge', raw));
+    // Genel bilgiyi verdikten sonra kullanıcıyı yönlendir
+    await botReply(`Bu konuda kesin ve detaylı bilgiye ihtiyacın olursa, lütfen **"ara: ${raw}"** komutunu kullan.`);
+    return;
+  }
+  
+  // 5.13. Son Fallback (Gerçekten Anlaşılmayan Kısa Mesajlar)
+  await botReply(`Bunu tam olarak anlayamadım ${userName ? userName : 'sevgili kullanıcı'}. Daha açık bir şekilde ifade edebilir misin?`);
+}
+
+
+//
+// [BÖLÜM 6: EVENT DİNLEYİCİLERİ]
+//
+sendBtn.addEventListener('click', () => handleInput(inputEl.value));
+inputEl.addEventListener('keypress', e => {
+    if(e.key === 'Enter') handleInput(inputEl.value);
+});
+clearBtn.addEventListener('click', clearChat);
+
+
+//
+// [BÖLÜM 7: BAŞLANGIÇ ÇALIŞTIRMA]
+//
+// Kullanıcının kayıtlı adını ekle (Hatırlama)
+setUserName("Miran"); 
+
+botReply(`${getTimeBasedGreeting()} Miran! Ben MirAI Beta v2.4. Zekamı ve anlama yeteneğimi artırdım. Sana nasıl yardımcı olabilirim?`);
+
+// Kodun sonu.
+</script>
+</body>
+</html>
